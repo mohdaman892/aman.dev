@@ -5,7 +5,16 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+def _get_engine():
+    url = settings.database_url
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif url.startswith("postgresql://") and not url.startswith("postgresql+"):
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return create_engine(url, pool_pre_ping=True)
+
+
+engine = _get_engine()
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 SCHEMA = Path(__file__).with_name("schema.sql").read_text()
