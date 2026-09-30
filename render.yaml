@@ -1,7 +1,7 @@
 services:
   # Next.js Frontend
   - type: web
-    name: aman-web
+    name: aman-ai-dev
     runtime: node
     rootDir: apps/web
     buildCommand: npm install && npm run build
