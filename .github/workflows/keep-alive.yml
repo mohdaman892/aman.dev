@@ -1,0 +1,40 @@
+name: Keep Render Services Alive
+
+on:
+  schedule:
+    # Runs every 14 minutes from 04:00 UTC to 16:00 UTC (9:30 AM to 9:30 PM IST)
+    # 12 hours/day keeps both services active during daytime while staying under Render's 750 free hours/month
+    - cron: '*/14 4-16 * * *'
+  workflow_dispatch:
+
+env:
+  WEB_URL: ${{ vars.RENDER_WEB_URL || 'https://aman-ai-dev.onrender.com' }}
+  API_URL: ${{ vars.RENDER_API_URL || 'https://aman-api.onrender.com' }}
+
+jobs:
+  ping:
+    name: Ping Services
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render Web & API
+        run: |
+          echo "### Render Keep-Alive Ping" >> $GITHUB_STEP_SUMMARY
+          echo "Pinging at $(date -u)" >> $GITHUB_STEP_SUMMARY
+
+          # Ping Frontend Web App
+          echo "Pinging Web: $WEB_URL"
+          WEB_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -m 60 "$WEB_URL" || echo "failed")
+          echo "Web HTTP Status: $WEB_STATUS"
+          echo "- **Web App ($WEB_URL)**: HTTP \`$WEB_STATUS\`" >> $GITHUB_STEP_SUMMARY
+
+          # Ping Backend FastAPI Health Endpoint
+          echo "Pinging API: $API_URL/health"
+          API_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -m 60 "$API_URL/health" || echo "failed")
+          echo "API HTTP Status: $API_STATUS"
+          echo "- **API Health ($API_URL/health)**: HTTP \`$API_STATUS\`" >> $GITHUB_STEP_SUMMARY
+
+          if [ "$WEB_STATUS" = "200" ] && [ "$API_STATUS" = "200" ]; then
+            echo "Both services responded successfully."
+          else
+            echo "Notice: One or more services did not return 200 (might still be spinning up)."
+          fi
