@@ -7,17 +7,6 @@ export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const snapshot = await loadSnapshot();
-  if (!snapshot?.profile) {
-    return (
-      <main className="empty">
-        <div>
-          <p className="kicker">aman.dev</p>
-          <h1>Public record loading.</h1>
-        </div>
-      </main>
-    );
-  }
-
   const { profile, repos } = snapshot;
   const projects = repos.filter((repo) => repo.name !== profile.login && !repo.is_fork);
   const shown = projects.slice(0, 6);
