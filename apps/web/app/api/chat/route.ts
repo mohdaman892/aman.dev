@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
   // 2. Direct Gemini fallback if GEMINI_API_KEY is available
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (apiKey) {
-    const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL?.trim() || "gemini-flash-lite-latest";
     const { contextText, sources } = getPublicContext();
 
     const contents = [
